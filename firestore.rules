@@ -1,0 +1,529 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\.\\-@]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapOwner() {
+      return isVerified() && request.auth.token.email == 'abdulsalamjamiu10@gmail.com';
+    }
+
+    function staffPath() {
+      return /databases/$(database)/documents/staff/$(request.auth.uid);
+    }
+
+    function hasStaffDoc() {
+      return isVerified() && exists(staffPath());
+    }
+
+    function staffData() {
+      return get(staffPath()).data;
+    }
+
+    function isActiveStaff() {
+      return isBootstrapOwner() || (hasStaffDoc() && staffData().isActive == true);
+    }
+
+    function isOwner() {
+      return isBootstrapOwner() || (isActiveStaff() && staffData().isOwner == true);
+    }
+
+    function hasPerm(perm) {
+      return isOwner() || (isActiveStaff() && perm in staffData().permissions);
+    }
+
+    // Connection test document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Business configuration (public read, permissioned write)
+    function isValidBusiness(data) {
+      return data.keys().hasAll(['storeId', 'storeName', 'whatsappNumber', 'defaultCurrency', 'updatedAt'])
+        && data.keys().hasOnly([
+          'storeId', 'storeName', 'storeSuffix', 'tagline', 'whatsappNumber',
+          'phone', 'internationalPhone', 'email', 'address', 'instagram', 'instagramUrl',
+          'timezone', 'defaultCurrency', 'currencies', 'logoUrl', 'faviconUrl',
+          'openingHours', 'whatsappGreeting', 'seo', 'cloudinary', 'moderation',
+          'orderPrefix', 'ownerEmail', 'updatedAt'
+        ])
+        && data.storeId is string && data.storeId.size() >= 1 && data.storeId.size() <= 100
+        && data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 120
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 30
+        && data.defaultCurrency in ['NGN', 'GBP', 'USD'];
+    }
+
+    match /business/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isActiveStaff();
+      allow create, update: if isValidId(docId)
+        && hasPerm('edit_business_settings')
+        && isValidBusiness(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Products catalog (public read, product manager write)
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'categoryId', 'priceNGN', 'isAvailable', 'isSoldOut', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'categoryId', 'categoryName', 'shortDescription', 'fullDescription',
+          'priceNGN', 'priceGBP', 'priceUSD', 'discountPriceNGN', 'discountPriceGBP', 'discountPriceUSD',
+          'images', 'primaryImage', 'badge', 'servingSize', 'flavorNotes', 'dietary', 'variations',
+          'isFeatured', 'isPopular', 'isNew', 'isAvailable', 'isSoldOut',
+          'trackStock', 'stockQuantity', 'lowStockThreshold', 'preparationTime', 'minOrderQuantity',
+          'rating', 'reviewCount', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 128
+        && data.priceNGN is number && data.priceNGN >= 0
+        && (!('priceGBP' in data) || (data.priceGBP is number && data.priceGBP >= 0))
+        && (!('priceUSD' in data) || (data.priceUSD is number && data.priceUSD >= 0))
+        && (!('images' in data) || (data.images is list && data.images.size() <= 12))
+        && (!('flavorNotes' in data) || (data.flavorNotes is list && data.flavorNotes.size() <= 20))
+        && (!('dietary' in data) || (data.dietary is list && data.dietary.size() <= 10))
+        && (!('variations' in data) || (data.variations is list && data.variations.size() <= 20))
+        && data.isAvailable is bool
+        && data.isSoldOut is bool;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId)
+        && hasPerm('create_products')
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId)
+        && hasPerm('edit_products')
+        && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(productId) && hasPerm('delete_products');
+    }
+
+    // Categories (public read, manage_categories write)
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'sortOrder', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'description', 'image', 'sortOrder', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 100
+        && data.sortOrder is number
+        && data.isVisible is bool;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId)
+        && hasPerm('manage_categories')
+        && isValidCategory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId)
+        && hasPerm('manage_categories')
+        && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(categoryId) && hasPerm('manage_categories');
+    }
+
+    // Orders (customers can create New Order before WhatsApp handoff; staff read/update/delete)
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderReference', 'customerName', 'customerPhone', 'items',
+          'subtotal', 'deliveryFee', 'total', 'currency', 'deliveryType',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderReference', 'customerName', 'customerPhone', 'whatsappNumber', 'customerEmail',
+          'items', 'subtotal', 'discountAmount', 'promoCode', 'deliveryFee', 'total',
+          'currency', 'deliveryType', 'deliveryArea', 'deliveryAddress',
+          'eventDate', 'eventTimeSlot', 'specialNotes', 'status',
+          'whatsappHandoffStatus', 'internalNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.orderReference is string && data.orderReference.size() >= 3 && data.orderReference.size() <= 40
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140
+        && data.customerPhone is string && data.customerPhone.size() >= 4 && data.customerPhone.size() <= 40
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && data.subtotal is number && data.subtotal >= 0
+        && data.deliveryFee is number && data.deliveryFee >= 0
+        && data.total is number && data.total >= 0
+        && data.currency in ['NGN', 'GBP', 'USD']
+        && data.deliveryType in ['delivery', 'pickup']
+        && data.status in [
+          'New Order', 'Awaiting Confirmation', 'Awaiting Payment', 'Payment Confirmed',
+          'Preparing', 'Ready for Collection', 'Out for Delivery', 'Completed', 'Cancelled'
+        ];
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && hasPerm('view_orders');
+      allow list: if hasPerm('view_orders');
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && (incoming().status == 'New Order' || hasPerm('create_orders'))
+        && (!('internalNotes' in incoming()) || incoming().internalNotes == '' || hasPerm('create_orders'))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().orderReference == existing().orderReference
+        && incoming().updatedAt == request.time
+        && (
+          hasPerm('edit_orders') ||
+          (hasPerm('update_order_status') && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'whatsappHandoffStatus', 'internalNotes', 'updatedAt']))
+        );
+      allow delete: if isValidId(orderId) && hasPerm('delete_orders');
+    }
+
+    // Customers (PII isolated to staff with view_customers/edit_customers; initial create allowed during checkout)
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['name', 'phone', 'totalOrders', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'phone', 'whatsappNumber', 'email', 'lastDeliveryArea',
+          'lastDeliveryAddress', 'totalOrders', 'lastOrderRef', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40
+        && data.totalOrders is number && data.totalOrders >= 0;
+    }
+
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && hasPerm('view_customers');
+      allow list: if hasPerm('view_customers');
+      allow create: if isValidId(customerId)
+        && isValidCustomer(incoming())
+        && (incoming().totalOrders == 1 || hasPerm('edit_customers'))
+        && (!('notes' in incoming()) || incoming().notes == '' || hasPerm('edit_customers'))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(customerId)
+        && hasPerm('edit_customers')
+        && isValidCustomer(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(customerId) && isOwner();
+    }
+
+    // Staff management
+    function isValidStaff(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'roleId', 'roleName', 'permissions', 'isOwner', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'roleId', 'roleName', 'permissions', 'isOwner', 'isActive', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.roleId is string && data.roleId.size() >= 1 && data.roleId.size() <= 100
+        && data.roleName is string && data.roleName.size() >= 1 && data.roleName.size() <= 100
+        && data.permissions is list && data.permissions.size() <= 40
+        && data.isOwner is bool
+        && data.isActive is bool;
+    }
+
+    function matchingInvitePath() {
+      return /databases/$(database)/documents/staffInvites/$(request.auth.token.email.lower());
+    }
+
+    match /staff/{staffId} {
+      allow get: if isValidId(staffId) && (
+        (isVerified() && request.auth.uid == staffId) || hasPerm('manage_staff')
+      );
+      allow list: if hasPerm('manage_staff');
+      allow create: if isValidId(staffId)
+        && isValidStaff(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner() && incoming().uid == staffId) ||
+          (hasPerm('manage_staff') && incoming().isOwner == false && !('manage_staff' in incoming().permissions) && !('manage_permissions' in incoming().permissions)) ||
+          (
+            isVerified()
+            && request.auth.uid == staffId
+            && incoming().uid == request.auth.uid
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && incoming().isOwner == false
+            && exists(matchingInvitePath())
+            && get(matchingInvitePath()).data.isActive == true
+            && incoming().roleId == get(matchingInvitePath()).data.roleId
+            && incoming().roleName == get(matchingInvitePath()).data.roleName
+            && incoming().permissions == get(matchingInvitePath()).data.permissions
+          )
+        );
+      allow update: if isValidId(staffId)
+        && isValidStaff(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          isOwner() ||
+          (hasPerm('manage_staff') && existing().isOwner == false && incoming().isOwner == false && staffId != request.auth.uid && !('manage_staff' in incoming().permissions) && !('manage_permissions' in incoming().permissions))
+        );
+      allow delete: if isValidId(staffId) && (isOwner() || (hasPerm('manage_staff') && existing().isOwner == false && staffId != request.auth.uid));
+    }
+
+    // Staff invites keyed by lowercase email
+    function isValidStaffInvite(data) {
+      return data.keys().hasAll(['email', 'displayName', 'roleId', 'roleName', 'permissions', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'roleId', 'roleName', 'permissions', 'isActive', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.roleId is string && data.roleId.size() >= 1 && data.roleId.size() <= 100
+        && data.roleName is string && data.roleName.size() >= 1 && data.roleName.size() <= 100
+        && data.permissions is list && data.permissions.size() <= 40
+        && data.isActive is bool;
+    }
+
+    match /staffInvites/{inviteId} {
+      allow get: if isValidId(inviteId) && (
+        (isVerified() && request.auth.token.email.lower() == inviteId) || hasPerm('manage_staff')
+      );
+      allow list: if hasPerm('manage_staff');
+      allow create: if isValidId(inviteId)
+        && (isOwner() || (hasPerm('manage_staff') && !('manage_staff' in incoming().permissions) && !('manage_permissions' in incoming().permissions)))
+        && isValidStaffInvite(incoming())
+        && incoming().email.lower() == inviteId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inviteId)
+        && (isOwner() || (hasPerm('manage_staff') && !('manage_staff' in incoming().permissions) && !('manage_permissions' in incoming().permissions)))
+        && isValidStaffInvite(incoming())
+        && incoming().email.lower() == inviteId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(inviteId) && hasPerm('manage_staff');
+    }
+
+    // Roles
+    function isValidRole(data) {
+      return data.keys().hasAll(['name', 'permissions', 'isSystem', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'description', 'permissions', 'isSystem', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.permissions is list && data.permissions.size() <= 40
+        && data.isSystem is bool;
+    }
+
+    match /roles/{roleId} {
+      allow get, list: if isActiveStaff();
+      allow create: if isValidId(roleId)
+        && hasPerm('manage_permissions')
+        && isValidRole(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(roleId)
+        && hasPerm('manage_permissions')
+        && isValidRole(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(roleId) && hasPerm('manage_permissions') && existing().isSystem == false;
+    }
+
+    // Storefront themes
+    match /themes/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isActiveStaff();
+      allow create, update: if isValidId(docId)
+        && hasPerm('edit_storefront_appearance')
+        && incoming().keys().hasAll(['published', 'draft', 'updatedAt'])
+        && incoming().keys().hasOnly(['published', 'draft', 'previousPublished', 'updatedAt'])
+        && incoming().published is map
+        && incoming().draft is map
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Homepage configuration
+    match /homepage/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isActiveStaff();
+      allow create, update: if isValidId(docId)
+        && hasPerm('edit_homepage')
+        && incoming().keys().hasAll(['published', 'draft', 'updatedAt'])
+        && incoming().keys().hasOnly(['published', 'draft', 'previousPublished', 'updatedAt'])
+        && incoming().published is map
+        && incoming().draft is map
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Bespoke Cake Builder options
+    match /bespokeOptions/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isActiveStaff();
+      allow create, update: if isValidId(docId)
+        && hasPerm('edit_products')
+        && incoming().keys().hasAll(['bases', 'sizes', 'flavors', 'frostings', 'addOns', 'updatedAt'])
+        && incoming().keys().hasOnly([
+          'bases', 'sizes', 'flavors', 'frostings', 'addOns',
+          'inspirationPresets', 'inscriptionEnabled', 'inscriptionFeeNGN',
+          'specialInstructionsLabel', 'updatedAt'
+        ])
+        && incoming().bases is list
+        && incoming().sizes is list
+        && incoming().flavors is list
+        && incoming().frostings is list
+        && incoming().addOns is list
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Delivery & pickup settings
+    match /deliverySettings/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if isActiveStaff();
+      allow create, update: if isValidId(docId)
+        && hasPerm('manage_delivery_fees')
+        && incoming().keys().hasAll(['areas', 'pickupEnabled', 'minAdvanceHours', 'updatedAt'])
+        && incoming().keys().hasOnly([
+          'areas', 'freeDeliveryThresholdNGN', 'freeDeliveryThresholdGBP', 'freeDeliveryThresholdUSD',
+          'pickupEnabled', 'pickupInstructions', 'minAdvanceHours', 'preparationNotice',
+          'unavailableDates', 'timeSlots', 'updatedAt'
+        ])
+        && incoming().areas is list && incoming().areas.size() <= 100
+        && incoming().pickupEnabled is bool
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Customer reviews
+    function isValidReview(data) {
+      return data.keys().hasAll(['name', 'rating', 'comment', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'location', 'rating', 'comment', 'cakeOrdered', 'avatar', 'status', 'date', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 1200
+        && data.status in ['pending', 'approved', 'hidden'];
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().status == 'approved' || hasPerm('manage_reviews'));
+      allow list: if resource.data.status == 'approved' || hasPerm('manage_reviews');
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && (incoming().status == 'pending' || hasPerm('manage_reviews'))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(reviewId)
+        && hasPerm('manage_reviews')
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(reviewId) && hasPerm('manage_reviews');
+    }
+
+    // Gallery items
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['image', 'caption', 'sortOrder', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['image', 'caption', 'likes', 'comments', 'sortOrder', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 600
+        && data.caption is string && data.caption.size() <= 600
+        && data.sortOrder is number
+        && data.isVisible is bool;
+    }
+
+    match /gallery/{galleryId} {
+      allow get: if isValidId(galleryId) && (existing().isVisible == true || hasPerm('edit_homepage'));
+      allow list: if resource.data.isVisible == true || hasPerm('edit_homepage');
+      allow create: if isValidId(galleryId)
+        && (hasPerm('edit_homepage') || hasPerm('upload_images'))
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(galleryId)
+        && (hasPerm('edit_homepage') || hasPerm('upload_images'))
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(galleryId) && (hasPerm('edit_homepage') || hasPerm('upload_images'));
+    }
+
+    // Promotions & discount codes (single-doc get for checkout validation, staff list/write)
+    function isValidPromotion(data) {
+      return data.keys().hasAll(['code', 'discountType', 'value', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'code', 'description', 'discountType', 'value',
+          'minOrderNGN', 'minOrderGBP', 'minOrderUSD',
+          'startDate', 'endDate', 'usageLimit', 'usageCount', 'isActive',
+          'createdAt', 'updatedAt'
+        ])
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 40
+        && data.discountType in ['percentage', 'fixed']
+        && data.value is number && data.value >= 0
+        && data.isActive is bool;
+    }
+
+    match /promotions/{promoId} {
+      allow get: if isValidId(promoId);
+      allow list: if hasPerm('edit_business_settings') || hasPerm('view_orders');
+      allow create: if isValidId(promoId)
+        && hasPerm('edit_business_settings')
+        && isValidPromotion(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(promoId)
+        && hasPerm('edit_business_settings')
+        && isValidPromotion(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(promoId) && hasPerm('edit_business_settings');
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow get, list: if isActiveStaff();
+      allow create: if isValidId(notificationId)
+        && incoming().keys().hasAll(['type', 'title', 'message', 'isRead', 'createdAt'])
+        && incoming().keys().hasOnly(['type', 'title', 'message', 'referenceId', 'isRead', 'createdAt'])
+        && incoming().type is string && incoming().type.size() <= 60
+        && incoming().title is string && incoming().title.size() <= 160
+        && incoming().message is string && incoming().message.size() <= 500
+        && incoming().isRead == false
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId)
+        && isActiveStaff()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        && incoming().isRead is bool;
+      allow delete: if isValidId(notificationId) && isActiveStaff();
+    }
+
+    // Activity logs (append-only for staff)
+    match /activityLogs/{logId} {
+      allow get, list: if hasPerm('view_activity_logs');
+      allow create: if isValidId(logId)
+        && isActiveStaff()
+        && incoming().keys().hasAll(['actorUid', 'actorEmail', 'action', 'entityType', 'createdAt'])
+        && incoming().keys().hasOnly(['actorUid', 'actorEmail', 'actorName', 'action', 'entityType', 'entityId', 'details', 'createdAt'])
+        && incoming().actorUid == request.auth.uid
+        && incoming().action is string && incoming().action.size() <= 120
+        && incoming().entityType is string && incoming().entityType.size() <= 80
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(logId) && isOwner();
+    }
+  }
+}

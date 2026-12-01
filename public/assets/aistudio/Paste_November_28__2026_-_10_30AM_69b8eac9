@@ -1,0 +1,1159 @@
+# PROJECT: ISTYCAKES WEBSITE REBUILD AND ADMINISTRATIVE MANAGEMENT SYSTEM
+
+## 1. YOUR ROLE AND OBJECTIVE
+
+Act as a senior full-stack developer, UI/UX designer, database architect and software engineer.
+
+I am providing you with an existing website project called IstyCakes & Surprises.
+
+Your task is to completely rebuild and upgrade this existing website into a modern, fully functional, database-powered cake business website with a comprehensive administrative dashboard, staff management system, order management system and advanced storefront customization capabilities.
+
+**THIS IS A REBUILD AND EXPANSION OF AN EXISTING WEBSITE, NOT A REQUEST TO CREATE AN UNRELATED WEBSITE.**
+
+You must first inspect the entire supplied project, understand its existing design, functionality, components, interactions, content and user journeys, and then recreate everything in the new implementation.
+
+Do not discard existing functionality simply because you are introducing a new architecture.
+
+The final application must retain the identity and core customer experience of the original IstyCakes website while making the entire business manageable through an administrative dashboard.
+
+## 2. STRICT TECHNOLOGY REQUIREMENTS
+
+These requirements are mandatory.
+
+Use:
+
+- React
+- Vite
+- JavaScript
+- JSX
+- CSS
+- Firebase Authentication
+- Firebase Firestore
+- Cloudinary for image uploads
+- Lucide React for icons, where appropriate
+
+### Absolutely NO TypeScript.
+
+This is a strict requirement.
+
+Do not use:
+- TypeScript
+- TSX
+- Type annotations
+- Interfaces
+- Type aliases
+- Generics
+- TypeScript-specific syntax
+- tsconfig.json
+- .ts files
+- .tsx files
+
+All React components must use `.jsx`.
+
+All JavaScript modules and configuration files must use `.js`.
+
+Remove TypeScript dependencies and TypeScript-specific configuration from the new project.
+
+Do not convert the project into Next.js, Angular, Vue or another framework.
+
+Do not use a separate backend language unless absolutely necessary and discussed first.
+
+Use Firebase as the backend infrastructure.
+
+The code must be clean, modular, maintainable and beginner-friendly, with useful comments explaining important functions.
+
+## 3. CENTRAL BUSINESS CONFIGURATION
+
+Create a central business configuration file:
+
+`src/config/storeConfig.js`
+
+This file must contain the default business identity and technical configuration.
+
+For example:
+
+- Store name
+- Tagline
+- WhatsApp number
+- Business email
+- Phone number
+- Address
+- Social media accounts
+- Default currency
+- Currency symbol
+- Default logo
+- Favicon
+- Business timezone
+- Default SEO information
+- Default theme values
+
+IMPORTANT:
+
+The store name must never be scattered and hardcoded throughout the application.
+
+If I change the store name in `storeConfig.js`, every occurrence throughout the application must update automatically.
+
+This includes:
+
+- Navigation bar
+- Homepage
+- Footer
+- About page
+- Browser title
+- SEO metadata
+- Dashboard branding
+- WhatsApp order messages
+- Customer-facing notifications
+- Other business identity references
+
+All components must import the central configuration rather than independently defining business details.
+
+Create additional configuration files where appropriate:
+
+- `themeConfig.js`
+- `layoutConfig.js`
+- `navigationConfig.js`
+
+The configuration architecture must also support different branding for future client deployments.
+
+The central code configuration provides default values. The administrative dashboard can override editable business information and storefront settings through Firestore.
+
+Establish a clear precedence system so that saved dashboard settings override defaults without breaking the application.
+
+Use a permanent internal store identifier that does not change when the business name changes.
+
+## 4. RECREATE THE EXISTING ISTYCAKES WEBSITE
+
+Inspect the supplied project and preserve its existing functionality, design direction, content and interactions.
+
+The existing website contains the following major components and features.
+
+### A. Navigation
+
+Recreate the existing navigation experience.
+
+Preserve:
+- Desktop navigation.
+- Mobile navigation.
+- Store branding.
+- Shopping cart indicator.
+- Favourite indicator.
+- Currency selector.
+- Navigation between website sections.
+- Responsive behaviour.
+
+### B. Homepage hero section
+
+Recreate the existing hero section.
+
+Preserve its promotional messaging, image presentation, typography, buttons and general visual direction.
+
+The hero section must become editable from the administrative dashboard.
+
+The owner should be able to:
+- Change the heading.
+- Change the description.
+- Upload a new hero image.
+- Change button text.
+- Change button destinations.
+- Change the background.
+- Show or hide the section.
+
+### C. Bespoke cake banner
+
+Recreate the existing bespoke cake promotional banner, including its before-and-after presentation where applicable.
+
+The banner must support administrative editing.
+
+### D. Cake catalogue
+
+Recreate the existing cake catalogue and product cards.
+
+Preserve:
+- Product images.
+- Product names.
+- Descriptions.
+- Categories.
+- Prices.
+- Badges.
+- Serving sizes.
+- Flavour information.
+- Ratings.
+- Favourite functionality.
+- Add-to-cart functionality.
+- Quick customization.
+- Product detail modal.
+
+However, products must no longer depend on hardcoded arrays.
+
+All products must be loaded from Firestore.
+
+### E. Cake detail modal
+
+Recreate the existing cake detail modal.
+
+Preserve its ability to show product information and allow customers to select available customization options before adding products to their cart.
+
+### F. Bespoke cake builder
+
+This is an important existing feature. Do not remove or simplify it.
+
+Recreate the bespoke cake builder with its existing customization capabilities.
+
+Preserve the available configuration options in the original project, including:
+
+- Cake sizes.
+- Serving quantities.
+- Flavours.
+- Flavour upgrades.
+- Fillings.
+- Decorations and add-ons.
+- Custom cake messages.
+- Special instructions.
+- Estimated price calculations.
+- Add-to-cart functionality.
+- Direct WhatsApp consultation.
+
+All available options and their prices must become administratively configurable.
+
+The owner must be able to add, edit, remove and reorder bespoke options without changing the source code.
+
+### G. Shopping cart and checkout
+
+Recreate the existing shopping cart.
+
+Preserve:
+- Cart items.
+- Product quantities.
+- Remove item functionality.
+- Clear cart functionality.
+- Subtotal calculation.
+- Delivery fee calculation.
+- Customer details.
+- Delivery and pickup selection.
+- Delivery location selection.
+- Delivery address.
+- Currency support.
+- Order summary.
+- WhatsApp receipt preview.
+- Copy receipt functionality.
+- Direct WhatsApp ordering.
+
+### H. Currency
+
+Preserve the existing NGN, GBP and USD currency selection.
+
+The owner should be able to configure supported currencies and their pricing behaviour from the dashboard.
+
+Avoid hardcoding conversion rates as though they are live exchange rates.
+
+Use explicitly configured prices or conversion settings.
+
+### I. About section
+
+Recreate the existing About section, including its imagery, business information and promotional content.
+
+Make its content editable.
+
+### J. Why Choose Us section
+
+Recreate the existing benefits and business highlights section.
+
+Allow the owner to add, edit, remove and reorder the individual benefits.
+
+### K. Customer reviews
+
+Recreate the customer reviews section.
+
+Preserve:
+- Customer names.
+- Locations.
+- Ratings.
+- Comments.
+- Cake ordered.
+- Dates.
+- Avatars.
+
+Make reviews manageable from the dashboard.
+
+Include the ability to approve, hide, edit and delete reviews.
+
+Do not treat locally stored reviews as permanent database records.
+
+### L. Instagram gallery
+
+Recreate the existing Instagram gallery.
+
+Allow the owner to upload images, add captions and manage gallery items through the dashboard.
+
+### M. Footer
+
+Recreate the original footer and its navigation, contact information, social media links and business details.
+
+All business information must be dynamic.
+
+### N. Floating WhatsApp button
+
+Preserve the floating WhatsApp contact button and its quick chat functionality.
+
+Its phone number and introductory message must be configurable.
+
+### O. Notifications
+
+Recreate the existing toast notification system.
+
+Maintain useful customer feedback for actions such as adding products, updating quantities, removing products and submitting orders.
+
+## 5. DATABASE-POWERED ADMINISTRATIVE DASHBOARD
+
+Create a complete administrative dashboard at a protected route such as `/admin`.
+
+The dashboard must have a professional, modern interface separate from the customer-facing storefront.
+
+It must be responsive and usable on desktop, tablets and mobile devices.
+
+### Dashboard navigation
+
+Create these sections:
+
+1. Overview
+2. Products
+3. Categories
+4. Bespoke Cake Builder Settings
+5. Orders
+6. Customers
+7. Staff & Permissions
+8. Storefront Designer
+9. Homepage Manager
+10. Reviews
+11. Gallery
+12. Delivery & Pickup
+13. Promotions & Discounts
+14. Business Information
+15. SEO Settings
+16. Notifications
+17. Reports & Analytics
+18. Activity Logs
+19. General Settings
+
+### A. Dashboard overview
+
+Display useful business statistics:
+
+- Total orders.
+- New orders.
+- Orders awaiting confirmation.
+- Confirmed orders.
+- Orders being prepared.
+- Completed orders.
+- Total products.
+- Active products.
+- Sold-out products.
+- Total customers.
+- Recent orders.
+- Recent administrative activities.
+
+Include useful charts where appropriate.
+
+All statistics must come from actual database records.
+
+Do not display invented statistics.
+
+## 6. PRODUCT MANAGEMENT
+
+Build a comprehensive product management system.
+
+The owner must be able to:
+
+- Add new products.
+- Edit products.
+- Delete products.
+- Duplicate products.
+- Upload multiple product images.
+- Select a primary image.
+- Change image order.
+- Add product names.
+- Add short descriptions.
+- Add full descriptions.
+- Set prices.
+- Set discounted prices.
+- Add categories.
+- Add product badges.
+- Add serving sizes.
+- Add flavour options.
+- Add dietary information.
+- Mark products as featured.
+- Mark products as popular.
+- Mark products as new.
+- Set products as available or unavailable.
+- Mark products as sold out.
+- Set preparation times.
+- Set minimum order quantities.
+- Configure product variations.
+
+Product images must upload to Cloudinary.
+
+Store their secure URLs and associated metadata in Firestore.
+
+Do not store image files as Base64 strings in Firestore.
+
+The product editor must be attractive, intuitive and easy to use.
+
+Include search, filtering, sorting and pagination.
+
+## 7. CATEGORY MANAGEMENT
+
+Categories must be completely dynamic.
+
+The owner can:
+
+- Create categories.
+- Edit categories.
+- Delete categories.
+- Upload category images.
+- Add descriptions.
+- Change category order.
+- Show or hide categories.
+- Assign products to categories.
+
+The storefront must automatically reflect category changes.
+
+Deleting a category must not silently delete its associated products. Require the owner to reassign those products or confirm an appropriate action.
+
+## 8. ORDER MANAGEMENT
+
+This is a critical part of the application.
+
+Orders must be saved in Firestore before the customer is redirected to WhatsApp.
+
+### Customer ordering process
+
+1. Customer browses the website.
+2. Customer selects products.
+3. Customer customizes products where applicable.
+4. Customer adds products to the cart.
+5. Customer enters their contact information.
+6. Customer selects delivery or pickup.
+7. Customer selects their delivery location where applicable.
+8. Customer provides their delivery address and preferred date.
+9. Customer reviews the order.
+10. Customer submits the order.
+11. The order is saved in Firestore.
+12. A unique order reference is generated.
+13. WhatsApp opens with a properly formatted order message.
+14. The customer presses Send in WhatsApp.
+
+IMPORTANT:
+
+Do not claim that WhatsApp messages are automatically sent.
+
+The customer must explicitly send the pre-filled message.
+
+The order must already exist in the dashboard even if the customer closes WhatsApp without sending the message.
+
+### Order information
+
+Save:
+
+- Order ID.
+- Order reference.
+- Customer name.
+- Phone number.
+- WhatsApp number.
+- Email where supplied.
+- Products ordered.
+- Product quantities.
+- Selected sizes.
+- Selected flavours.
+- Customization details.
+- Special instructions.
+- Subtotal.
+- Delivery fee.
+- Total.
+- Currency.
+- Delivery type.
+- Delivery address.
+- Preferred delivery date.
+- Order creation time.
+- Order status.
+- WhatsApp handoff status where available.
+- Internal administrative notes.
+
+Preserve the prices and product descriptions as order snapshots so later product price changes do not modify historical orders.
+
+### Order statuses
+
+Implement:
+
+- New Order.
+- Awaiting Confirmation.
+- Awaiting Payment.
+- Payment Confirmed.
+- Preparing.
+- Ready for Collection.
+- Out for Delivery.
+- Completed.
+- Cancelled.
+
+The owner and authorised staff must be able to update order statuses.
+
+Add order search, filters, sorting and pagination.
+
+Allow authorised staff to add internal notes.
+
+Make it easy to open the customer's WhatsApp conversation from an order record.
+
+## 9. STAFF MANAGEMENT AND CUSTOM PERMISSIONS
+
+Implement Firebase Authentication for staff accounts.
+
+The owner must be able to create and manage staff accounts.
+
+Support:
+
+- Owner / Super Admin.
+- Manager.
+- Order Manager.
+- Product Manager.
+- Content Manager.
+- Custom roles.
+
+Allow the owner to create completely custom roles and assign individual permissions.
+
+Permissions should be granular.
+
+Examples:
+
+- View dashboard.
+- View orders.
+- Create orders.
+- Edit orders.
+- Delete orders.
+- Update order statuses.
+- View customers.
+- Edit customers.
+- View products.
+- Create products.
+- Edit products.
+- Delete products.
+- Manage categories.
+- Upload images.
+- Edit homepage.
+- Edit storefront appearance.
+- Manage reviews.
+- Manage delivery fees.
+- View reports.
+- Export reports.
+- Manage staff.
+- Manage permissions.
+- View activity logs.
+- Edit business settings.
+
+The owner must be able to assign multiple permissions to a staff member.
+
+Staff should only see and access the features they are authorised to use.
+
+### Security requirements
+
+Do not rely solely on hiding dashboard buttons.
+
+Enforce permissions through Firestore security rules and trusted backend operations where necessary.
+
+A staff member must never be able to grant themselves additional permissions.
+
+Only the owner should be able to manage the owner account and assign privileged roles.
+
+Record important administrative actions in an activity log.
+
+Include account suspension and access revocation.
+
+## 10. STOREFRONT DESIGNER
+
+Create a dedicated Storefront Designer inside the dashboard.
+
+This is one of the most important features because the application will eventually serve as the foundation for other independent cake business websites.
+
+The storefront must be highly customizable without requiring the owner to edit source code.
+
+### A. Brand appearance
+
+Allow editing of:
+
+- Primary colour.
+- Secondary colour.
+- Accent colour.
+- Background colour.
+- Surface colour.
+- Heading colour.
+- Body text colour.
+- Muted text colour.
+- Button colours.
+- Button hover colours.
+- Border colours.
+- Gradients.
+
+Include colour pickers and hexadecimal input fields.
+
+### B. Typography
+
+Allow selection of available font families.
+
+Allow configuration of:
+
+- Heading font.
+- Body font.
+- Font sizes.
+- Font weights.
+- Line heights.
+- Letter spacing.
+
+### C. Component styling
+
+Allow customization of:
+
+- Button shapes.
+- Button sizes.
+- Border radius.
+- Card radius.
+- Card shadows.
+- Image aspect ratios.
+- Section spacing.
+- Container widths.
+- Product card layouts.
+- Navigation appearance.
+
+### D. Layout presets
+
+Create several genuinely different storefront layout presets.
+
+Examples:
+
+1. Minimal Luxury.
+2. Modern Boutique Bakery.
+3. Playful & Colourful.
+4. Soft & Elegant.
+5. Premium Patisserie.
+
+These presets must change actual layout and component presentation, not merely colours.
+
+For example, they may use different:
+
+- Hero compositions.
+- Navigation layouts.
+- Product grid structures.
+- Product card arrangements.
+- Section spacing.
+- Typography hierarchies.
+- Footer layouts.
+
+The same data and functionality must work across all presets.
+
+### E. Live preview
+
+Include a preview mode.
+
+The owner should be able to see how the storefront will appear while making changes.
+
+Include:
+
+- Desktop preview.
+- Tablet preview.
+- Mobile preview.
+
+Changes must not immediately become public until the owner publishes them.
+
+### F. Save and publish
+
+Support:
+
+- Save as draft.
+- Preview draft.
+- Publish changes.
+- Restore previous published settings.
+- Reset design to defaults.
+
+Maintain a safe backup of the previous published theme.
+
+### G. Advanced CSS customization
+
+Provide an optional advanced CSS editor for users with CSS knowledge.
+
+Allow custom CSS to override supported storefront styling.
+
+Keep administrative dashboard styling isolated from storefront CSS.
+
+Validate and sanitize custom CSS appropriately.
+
+Do not allow custom CSS to compromise application security or hide critical administrative controls.
+
+## 11. HOMEPAGE MANAGER
+
+Create a homepage management system.
+
+The owner should be able to:
+
+- Edit the hero section.
+- Upload hero images.
+- Change hero text.
+- Change button labels.
+- Add promotional banners.
+- Edit the bespoke banner.
+- Manage featured products.
+- Manage Why Choose Us.
+- Manage testimonials.
+- Manage gallery content.
+- Add promotional sections.
+- Hide sections.
+- Show sections.
+- Reorder sections.
+- Choose from available section templates.
+
+The homepage must render its content and section configuration from Firestore.
+
+Use reusable section components.
+
+Do not require code changes whenever the owner wants to rearrange homepage content.
+
+Provide a preview before publishing.
+
+## 12. BESPOKE CAKE BUILDER MANAGEMENT
+
+Make the existing bespoke cake builder fully configurable from the dashboard.
+
+The owner must be able to manage:
+
+- Cake sizes.
+- Serving quantities.
+- Base prices.
+- Flavours.
+- Flavour upgrade prices.
+- Fillings.
+- Decorations.
+- Toppings.
+- Add-ons.
+- Custom inscription options.
+- Additional charges.
+- Special instructions.
+
+Allow the owner to enable or disable individual options.
+
+Price calculations must update dynamically.
+
+Preserve the existing builder experience while making its data database-driven.
+
+## 13. DELIVERY AND PICKUP MANAGEMENT
+
+Create a delivery settings section.
+
+The owner must be able to:
+
+- Add delivery locations.
+- Edit delivery locations.
+- Remove delivery locations.
+- Configure delivery fees.
+- Configure fees in supported currencies.
+- Set free delivery thresholds.
+- Configure pickup availability.
+- Set pickup instructions.
+- Configure delivery preparation periods.
+- Set minimum advance ordering times.
+- Configure unavailable delivery dates.
+
+Delivery fees must update automatically during checkout.
+
+Do not hardcode delivery locations or fees in frontend components.
+
+## 14. CUSTOMER MANAGEMENT
+
+Maintain customer records based on submitted orders.
+
+Allow authorised staff to:
+
+- View customers.
+- Search customers.
+- View contact details.
+- View order history.
+- View total orders.
+- View customer notes.
+- Add internal notes.
+
+Avoid unnecessary collection of personal information.
+
+Customers should not need to create an account to place an order.
+
+## 15. REVIEWS AND GALLERY MANAGEMENT
+
+Allow the owner to manage customer testimonials and gallery photographs through the dashboard.
+
+For reviews:
+
+- Add.
+- Edit.
+- Approve.
+- Hide.
+- Delete.
+
+For gallery items:
+
+- Upload multiple images.
+- Add captions.
+- Set display order.
+- Hide or show.
+- Delete.
+
+All uploaded images must use Cloudinary.
+
+## 16. PROMOTIONS AND DISCOUNTS
+
+Add a promotion management system.
+
+Allow the owner to:
+
+- Create discount codes.
+- Set percentage discounts.
+- Set fixed discounts.
+- Set minimum order values.
+- Set start and end dates.
+- Enable or disable promotions.
+- Set usage limits.
+
+Discount calculations must be reflected correctly in order summaries.
+
+## 17. NOTIFICATIONS AND REPORTS
+
+Create useful administrative notifications for:
+
+- New orders.
+- Updated orders.
+- New customer enquiries.
+- Low-stock products where stock tracking is enabled.
+- Important administrative changes.
+
+Create reports for:
+
+- Total orders.
+- Completed orders.
+- Cancelled orders.
+- Popular products.
+- Order volumes.
+- Customer activity.
+- Sales estimates based on recorded orders.
+
+Since payments are negotiated through WhatsApp, do not automatically classify every order as revenue.
+
+Only confirmed payment records should contribute to confirmed revenue reports.
+
+Allow authorised staff to export reports where appropriate.
+
+## 18. FIREBASE DATABASE ARCHITECTURE
+
+Use Firebase Authentication and Firestore.
+
+Create a properly organized database structure.
+
+Suggested collections:
+
+- `business`
+- `products`
+- `categories`
+- `orders`
+- `customers`
+- `staff`
+- `roles`
+- `permissions`
+- `themes`
+- `homepage`
+- `bespokeOptions`
+- `deliverySettings`
+- `reviews`
+- `gallery`
+- `promotions`
+- `notifications`
+- `activityLogs`
+- `settings`
+
+You may adjust the structure where a better architecture is appropriate.
+
+Use consistent document IDs and timestamps.
+
+Implement loading states, error states and empty states.
+
+Ensure that all important data is retrieved from Firestore rather than hardcoded arrays.
+
+Include appropriate Firestore indexes where required.
+
+Create comprehensive Firestore security rules.
+
+Never expose Firebase Admin credentials or private API keys in frontend code.
+
+Use environment variables for configuration.
+
+Provide an `.env.example` file.
+
+## 19. CLOUDINARY IMAGE STORAGE
+
+Implement image uploading using Cloudinary.
+
+The system must support:
+
+- Product images.
+- Category images.
+- Hero images.
+- Gallery images.
+- Logo.
+- Favicon.
+- Review avatars where appropriate.
+
+Use secure upload configuration.
+
+Do not expose Cloudinary API secrets in frontend code.
+
+Store uploaded image URLs and relevant metadata in Firestore.
+
+Allow administrators to replace images and remove references to deleted images appropriately.
+
+## 20. RESPONSIVE DESIGN AND USER EXPERIENCE
+
+The customer-facing website must look polished on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+The administrative dashboard must also be responsive.
+
+Preserve the original IstyCakes visual identity as the initial design direction.
+
+Improve visual consistency and usability where appropriate, but do not unnecessarily remove or radically change the original experience.
+
+Use attractive typography, beautiful cake imagery, thoughtful whitespace, subtle animations and refined interactions.
+
+Avoid generic AI-generated dashboard designs.
+
+Make the interface feel like a professionally designed commercial product.
+
+Use skeleton loaders where appropriate.
+
+Provide clear feedback for errors, successful actions and empty states.
+
+Ensure accessible form labels, keyboard navigation and appropriate contrast.
+
+## 21. PROJECT STRUCTURE
+
+Organize the new project into a clean and scalable JavaScript/JSX structure.
+
+Suggested structure:
+
+src/
+  config/
+    storeConfig.js
+    firebase.js
+    themeConfig.js
+    layoutConfig.js
+
+  components/
+    storefront/
+    shared/
+
+  pages/
+    Home.jsx
+    Cakes.jsx
+    Bespoke.jsx
+    Cart.jsx
+    About.jsx
+    Reviews.jsx
+
+  admin/
+    components/
+    pages/
+    layouts/
+
+  services/
+    authService.js
+    productService.js
+    orderService.js
+    categoryService.js
+    customerService.js
+    staffService.js
+    themeService.js
+    uploadService.js
+
+  hooks/
+  context/
+  utils/
+  styles/
+  assets/
+
+  App.jsx
+  main.jsx
+
+This is a suggested structure. Improve it if necessary while maintaining separation of responsibilities.
+
+Do not put the entire application in one component.
+
+## 22. FUTURE REUSABILITY
+
+Although this initial deployment is exclusively for IstyCakes, build the architecture so it can become a reusable master template for other cake businesses.
+
+IMPORTANT:
+
+We are NOT building a multi-tenant SaaS platform.
+
+Each future client will receive:
+
+- A separate copy of the application.
+- Their own Firebase project.
+- Their own Firestore database.
+- Their own authentication configuration.
+- Their own Cloudinary configuration.
+- Their own business configuration.
+- Their own storefront theme.
+- Their own products.
+- Their own staff accounts.
+- Their own orders.
+
+The core functionality should remain reusable.
+
+The business identity, branding, appearance and content should be replaceable without rewriting the application.
+
+Changing the store name in the central configuration file must update it throughout the application.
+
+Changing the theme configuration must update the storefront styling.
+
+Future client deployments must not inherit the previous client's live customer records, orders, credentials or private configuration.
+
+## 23. RESET AND RESTORE CAPABILITIES
+
+Implement separate reset mechanisms.
+
+### Design reset
+
+Restore the original theme and layout defaults without deleting products, customers or orders.
+
+### Content reset
+
+Allow an authorised owner to remove demonstration content without deleting application functionality.
+
+### Configuration reset
+
+Allow restoration of default business and storefront settings.
+
+Never provide a casual reset operation that permanently deletes real orders or customer records.
+
+Require confirmation for destructive operations.
+
+## 24. IMPLEMENTATION AND QUALITY REQUIREMENTS
+
+Do not simply produce a visual prototype.
+
+Build a working application.
+
+Do not use fake buttons or placeholder functionality for important features.
+
+All forms must work.
+
+All CRUD operations must work.
+
+Authentication must work.
+
+Database integration must work.
+
+Image uploads must work when valid credentials are configured.
+
+Staff permissions must be enforced.
+
+Orders must be saved before WhatsApp redirection.
+
+The storefront must respond to published database changes.
+
+Do not create fake database records to make the dashboard look populated.
+
+If Firebase or Cloudinary credentials are unavailable, implement the integration properly and provide a clear setup guide.
+
+Do not pretend that an integration is working when it has not been configured.
+
+## 25. DEVELOPMENT APPROACH
+
+Work through the project systematically.
+
+First inspect the entire supplied source project.
+
+Then:
+
+1. Recreate the existing customer-facing website.
+2. Convert the entire application to JavaScript and JSX.
+3. Establish the central business configuration.
+4. Establish Firebase integration.
+5. Implement database-driven products and categories.
+6. Implement image uploading.
+7. Implement authentication.
+8. Build the administrative dashboard.
+9. Implement staff roles and permissions.
+10. Implement order management and WhatsApp integration.
+11. Implement the bespoke builder management.
+12. Implement storefront customization.
+13. Implement homepage management.
+14. Implement reviews, gallery and other content management.
+15. Implement reports, notifications and activity logs.
+16. Test the complete application.
+
+Do not sacrifice existing functionality to accelerate development.
+
+Do not silently omit complex features.
+
+If a feature cannot be completed within one implementation stage, clearly identify it and continue with the remaining architecture.
+
+## 26. FINAL ACCEPTANCE CRITERIA
+
+The project is not complete until the following are true:
+
+- The original IstyCakes website has been recreated.
+- All original major customer-facing features remain available.
+- The entire codebase uses JavaScript and JSX only.
+- No TypeScript files or dependencies remain.
+- Store information is centrally configurable.
+- The storefront loads products from Firestore.
+- The owner can create and manage products.
+- The owner can create and manage categories.
+- The owner can upload images through Cloudinary.
+- Customers can customize cakes.
+- Customers can submit orders.
+- Orders are saved in Firestore before WhatsApp opens.
+- WhatsApp order messages contain complete order details.
+- The owner can manage orders through the dashboard.
+- Staff accounts can be created.
+- Custom staff roles and permissions work.
+- Firestore security rules enforce permissions.
+- The owner can customize the storefront.
+- The owner can change the layout and appearance.
+- The owner can preview changes before publishing.
+- The owner can manage homepage sections.
+- The owner can manage delivery fees and locations.
+- The owner can manage reviews and gallery images.
+- The application works on mobile and desktop.
+- The application can be configured for future independent client deployments.
+
+## 27. IMPORTANT FINAL INSTRUCTIONS
+
+Preserve the original website's identity, content and customer experience.
+
+Build on the supplied project rather than replacing it with an unrelated generic template.
+
+Use the original project as the source of truth for existing features and design.
+
+Do not invent missing business information.
+
+Where information is missing, make it configurable from the dashboard or central configuration file.
+
+Do not hardcode information that the owner should be able to manage.
+
+Use reusable components and clean architecture.
+
+Comment important code sections so another developer can understand and maintain the application.
+
+Provide complete working implementations rather than isolated code snippets.
+
+Do not generate TypeScript under any circumstances.
+
+**The goal is to deliver a complete, production-oriented IstyCakes website and business management system that retains the original customer experience while giving the business owner complete control over products, orders, staff, content and storefront appearance.**

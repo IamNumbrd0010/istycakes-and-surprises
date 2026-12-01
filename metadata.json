@@ -1,0 +1,6 @@
+{
+  "name": "IstyCakes & Surprises",
+  "description": "Artisanal cakes, bespoke cake builder, WhatsApp ordering, and complete bakery administrative management system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

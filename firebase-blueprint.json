@@ -1,0 +1,420 @@
+{
+  "entities": {
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Storefront business identity, contact info, currencies, SEO, and general settings",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string", "maxLength": 100 },
+        "storeName": { "type": "string", "maxLength": 120 },
+        "storeSuffix": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "internationalPhone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "instagram": { "type": "string", "maxLength": 100 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "defaultCurrency": { "type": "string", "enum": ["NGN", "GBP", "USD"] },
+        "currencies": { "type": "object" },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "faviconUrl": { "type": "string", "maxLength": 500 },
+        "openingHours": { "type": "object" },
+        "whatsappGreeting": { "type": "string", "maxLength": 400 },
+        "seo": { "type": "object" },
+        "cloudinary": { "type": "object" },
+        "moderation": { "type": "object" },
+        "orderPrefix": { "type": "string", "maxLength": 12 },
+        "ownerEmail": { "type": "string", "maxLength": 150 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeId", "storeName", "whatsappNumber", "defaultCurrency", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Cake or pastry product stored in Firestore with Cloudinary image URLs",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 120 },
+        "shortDescription": { "type": "string", "maxLength": 350 },
+        "fullDescription": { "type": "string", "maxLength": 2500 },
+        "priceNGN": { "type": "number" },
+        "priceGBP": { "type": "number" },
+        "priceUSD": { "type": "number" },
+        "discountPriceNGN": { "type": "number" },
+        "discountPriceGBP": { "type": "number" },
+        "discountPriceUSD": { "type": "number" },
+        "images": { "type": "array" },
+        "primaryImage": { "type": "string", "maxLength": 600 },
+        "badge": { "type": "string", "maxLength": 60 },
+        "servingSize": { "type": "string", "maxLength": 100 },
+        "flavorNotes": { "type": "array" },
+        "dietary": { "type": "array" },
+        "variations": { "type": "array" },
+        "isFeatured": { "type": "boolean" },
+        "isPopular": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "isSoldOut": { "type": "boolean" },
+        "trackStock": { "type": "boolean" },
+        "stockQuantity": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "preparationTime": { "type": "string", "maxLength": 80 },
+        "minOrderQuantity": { "type": "number" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "categoryId", "priceNGN", "isAvailable", "isSoldOut", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Dynamic cake and pastry category",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "image": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "sortOrder", "isVisible", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer cake order saved before WhatsApp handoff",
+      "type": "object",
+      "properties": {
+        "orderReference": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 40 },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" },
+        "currency": { "type": "string", "enum": ["NGN", "GBP", "USD"] },
+        "deliveryType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "deliveryArea": { "type": "string", "maxLength": 140 },
+        "deliveryAddress": { "type": "string", "maxLength": 400 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "eventTimeSlot": { "type": "string", "maxLength": 80 },
+        "specialNotes": { "type": "string", "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "New Order",
+            "Awaiting Confirmation",
+            "Awaiting Payment",
+            "Payment Confirmed",
+            "Preparing",
+            "Ready for Collection",
+            "Out for Delivery",
+            "Completed",
+            "Cancelled"
+          ]
+        },
+        "whatsappHandoffStatus": { "type": "string", "maxLength": 60 },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderReference", "customerName", "customerPhone", "items", "subtotal", "deliveryFee", "total", "currency", "deliveryType", "status", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer CRM record derived from orders",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "lastDeliveryArea": { "type": "string", "maxLength": 140 },
+        "lastDeliveryAddress": { "type": "string", "maxLength": 400 },
+        "totalOrders": { "type": "number" },
+        "lastOrderRef": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "totalOrders", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Authenticated staff account with role and granular permissions",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "roleId": { "type": "string", "maxLength": 100 },
+        "roleName": { "type": "string", "maxLength": 100 },
+        "permissions": { "type": "array" },
+        "isOwner": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "roleId", "roleName", "permissions", "isOwner", "isActive", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Pre-authorized staff invitation keyed by lowercase email",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "roleId": { "type": "string", "maxLength": 100 },
+        "roleName": { "type": "string", "maxLength": 100 },
+        "permissions": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "roleId", "roleName", "permissions", "isActive", "createdAt", "updatedAt"]
+    },
+    "RoleDefinition": {
+      "title": "RoleDefinition",
+      "description": "Built-in or custom staff role definition",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "permissions": { "type": "array" },
+        "isSystem": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "permissions", "isSystem", "createdAt", "updatedAt"]
+    },
+    "ThemeDocument": {
+      "title": "ThemeDocument",
+      "description": "Storefront designer draft, published, and previous backup theme configuration",
+      "type": "object",
+      "properties": {
+        "published": { "type": "object" },
+        "draft": { "type": "object" },
+        "previousPublished": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["published", "draft", "updatedAt"]
+    },
+    "HomepageDocument": {
+      "title": "HomepageDocument",
+      "description": "Homepage section content, ordering, visibility, draft and published state",
+      "type": "object",
+      "properties": {
+        "published": { "type": "object" },
+        "draft": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["published", "draft", "updatedAt"]
+    },
+    "BespokeOptionsDocument": {
+      "title": "BespokeOptionsDocument",
+      "description": "Configurable bespoke cake builder steps, options, and prices",
+      "type": "object",
+      "properties": {
+        "bases": { "type": "array" },
+        "sizes": { "type": "array" },
+        "flavors": { "type": "array" },
+        "frostings": { "type": "array" },
+        "addOns": { "type": "array" },
+        "inspirationPresets": { "type": "array" },
+        "inscriptionEnabled": { "type": "boolean" },
+        "inscriptionFeeNGN": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bases", "sizes", "flavors", "frostings", "addOns", "updatedAt"]
+    },
+    "DeliverySettingsDocument": {
+      "title": "DeliverySettingsDocument",
+      "description": "Delivery locations, fees per currency, pickup rules, and blackout dates",
+      "type": "object",
+      "properties": {
+        "areas": { "type": "array" },
+        "freeDeliveryThresholdNGN": { "type": "number" },
+        "freeDeliveryThresholdGBP": { "type": "number" },
+        "freeDeliveryThresholdUSD": { "type": "number" },
+        "pickupEnabled": { "type": "boolean" },
+        "pickupInstructions": { "type": "string", "maxLength": 600 },
+        "minAdvanceHours": { "type": "number" },
+        "preparationNotice": { "type": "string", "maxLength": 300 },
+        "unavailableDates": { "type": "array" },
+        "timeSlots": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["areas", "pickupEnabled", "minAdvanceHours", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review with moderation status",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1200 },
+        "cakeOrdered": { "type": "string", "maxLength": 140 },
+        "avatar": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "hidden"] },
+        "date": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Instagram gallery showcase item",
+      "type": "object",
+      "properties": {
+        "image": { "type": "string", "maxLength": 600 },
+        "caption": { "type": "string", "maxLength": 600 },
+        "likes": { "type": "number" },
+        "comments": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["image", "caption", "sortOrder", "isVisible", "createdAt", "updatedAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Discount code and promotional campaign",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "value": { "type": "number" },
+        "minOrderNGN": { "type": "number" },
+        "minOrderGBP": { "type": "number" },
+        "minOrderUSD": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "usageLimit": { "type": "number" },
+        "usageCount": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountType", "value", "isActive", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Administrative notification feed entry",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "message", "isRead", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable administrative audit log entry",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 80 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "entityType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/business/{docId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Central store business settings and overrides"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Cake and pastry catalog products"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Dynamic product categories"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders saved prior to WhatsApp handoff"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer CRM profiles"
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Active and suspended staff accounts keyed by Firebase Auth UID"
+    },
+    "/staffInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Staff invitations keyed by lowercase email"
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/RoleDefinition" },
+      "description": "Custom and preset staff roles"
+    },
+    "/themes/{docId}": {
+      "schema": { "$ref": "#/entities/ThemeDocument" },
+      "description": "Storefront designer draft, published, and backup themes"
+    },
+    "/homepage/{docId}": {
+      "schema": { "$ref": "#/entities/HomepageDocument" },
+      "description": "Homepage sections and content configuration"
+    },
+    "/bespokeOptions/{docId}": {
+      "schema": { "$ref": "#/entities/BespokeOptionsDocument" },
+      "description": "Bespoke cake builder options and prices"
+    },
+    "/deliverySettings/{docId}": {
+      "schema": { "$ref": "#/entities/DeliverySettingsDocument" },
+      "description": "Delivery locations, fees, pickup rules, and blackout dates"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer testimonials and pending submissions"
+    },
+    "/gallery/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Instagram gallery items"
+    },
+    "/promotions/{promoId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Promotional discount codes keyed by uppercase code"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Admin notifications feed"
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Audit logs of administrative changes"
+    }
+  }
+}

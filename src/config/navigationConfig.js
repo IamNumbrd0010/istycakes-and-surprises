@@ -1,0 +1,153 @@
+/**
+ * Navigation, Permissions, Roles, Order Statuses & Admin Dashboard Registry
+ */
+
+export const STOREFRONT_NAV_LINKS = [
+  { id: 'home', path: '/', label: 'Home' },
+  { id: 'cakes', path: '/cakes', label: 'Cakes' },
+  { id: 'bespoke', path: '/bespoke', label: 'Bespoke' },
+  { id: 'about', path: '/about', label: 'About Us' },
+  { id: 'reviews', path: '/reviews', label: 'Reviews' },
+];
+
+export const ORDER_STATUSES = [
+  'New Order',
+  'Awaiting Confirmation',
+  'Awaiting Payment',
+  'Payment Confirmed',
+  'Preparing',
+  'Ready for Collection',
+  'Out for Delivery',
+  'Completed',
+  'Cancelled',
+];
+
+export const PERMISSIONS = [
+  { key: 'view_dashboard', label: 'View Dashboard', group: 'Core' },
+  { key: 'view_orders', label: 'View Orders', group: 'Orders' },
+  { key: 'create_orders', label: 'Create Orders', group: 'Orders' },
+  { key: 'edit_orders', label: 'Edit Orders', group: 'Orders' },
+  { key: 'delete_orders', label: 'Delete Orders', group: 'Orders' },
+  { key: 'update_order_status', label: 'Update Order Statuses', group: 'Orders' },
+  { key: 'view_customers', label: 'View Customers', group: 'Customers' },
+  { key: 'edit_customers', label: 'Edit Customers', group: 'Customers' },
+  { key: 'view_products', label: 'View Products', group: 'Catalog' },
+  { key: 'create_products', label: 'Create Products', group: 'Catalog' },
+  { key: 'edit_products', label: 'Edit Products', group: 'Catalog' },
+  { key: 'delete_products', label: 'Delete Products', group: 'Catalog' },
+  { key: 'manage_categories', label: 'Manage Categories', group: 'Catalog' },
+  { key: 'upload_images', label: 'Upload Images', group: 'Content' },
+  { key: 'edit_homepage', label: 'Edit Homepage & Gallery', group: 'Content' },
+  { key: 'edit_storefront_appearance', label: 'Edit Storefront Appearance', group: 'Design' },
+  { key: 'manage_reviews', label: 'Manage Reviews', group: 'Content' },
+  { key: 'manage_delivery_fees', label: 'Manage Delivery & Pickup', group: 'Operations' },
+  { key: 'view_reports', label: 'View Reports', group: 'Analytics' },
+  { key: 'export_reports', label: 'Export Reports', group: 'Analytics' },
+  { key: 'manage_staff', label: 'Manage Staff Accounts', group: 'Administration' },
+  { key: 'manage_permissions', label: 'Manage Roles & Permissions', group: 'Administration' },
+  { key: 'view_activity_logs', label: 'View Activity Logs', group: 'Administration' },
+  { key: 'edit_business_settings', label: 'Edit Business, SEO & Promo Settings', group: 'Administration' },
+];
+
+export const ALL_PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);
+
+export const DEFAULT_ROLES = [
+  {
+    id: 'owner',
+    name: 'Owner / Super Admin',
+    description: 'Full unrestricted control over all store operations, staff, permissions, and storefront design.',
+    permissions: ALL_PERMISSION_KEYS,
+    isSystem: true,
+  },
+  {
+    id: 'manager',
+    name: 'Manager',
+    description: 'Oversees orders, products, categories, customers, reviews, delivery settings, and reports.',
+    permissions: [
+      'view_dashboard',
+      'view_orders',
+      'create_orders',
+      'edit_orders',
+      'update_order_status',
+      'view_customers',
+      'edit_customers',
+      'view_products',
+      'create_products',
+      'edit_products',
+      'manage_categories',
+      'upload_images',
+      'edit_homepage',
+      'manage_reviews',
+      'manage_delivery_fees',
+      'view_reports',
+      'export_reports',
+      'view_activity_logs',
+    ],
+    isSystem: true,
+  },
+  {
+    id: 'order-manager',
+    name: 'Order Manager',
+    description: 'Handles incoming WhatsApp orders, status progression, customer inquiries, and delivery coordination.',
+    permissions: [
+      'view_dashboard',
+      'view_orders',
+      'create_orders',
+      'edit_orders',
+      'update_order_status',
+      'view_customers',
+      'edit_customers',
+    ],
+    isSystem: true,
+  },
+  {
+    id: 'product-manager',
+    name: 'Product Manager',
+    description: 'Manages cake catalog, categories, bespoke cake builder pricing, and product imagery.',
+    permissions: [
+      'view_dashboard',
+      'view_products',
+      'create_products',
+      'edit_products',
+      'delete_products',
+      'manage_categories',
+      'upload_images',
+    ],
+    isSystem: true,
+  },
+  {
+    id: 'content-manager',
+    name: 'Content Manager',
+    description: 'Curates homepage sections, storefront designer themes, customer reviews, and Instagram gallery.',
+    permissions: [
+      'view_dashboard',
+      'upload_images',
+      'edit_homepage',
+      'edit_storefront_appearance',
+      'manage_reviews',
+    ],
+    isSystem: true,
+  },
+];
+
+export const ADMIN_SECTIONS = [
+  { id: 'overview', label: 'Overview', icon: 'LayoutDashboard', permission: 'view_dashboard', group: 'Core' },
+  { id: 'orders', label: 'Orders', icon: 'ClipboardList', permission: 'view_orders', group: 'Sales & Customers' },
+  { id: 'customers', label: 'Customers', icon: 'Users', permission: 'view_customers', group: 'Sales & Customers' },
+  { id: 'products', label: 'Products', icon: 'Cake', permission: 'view_products', group: 'Catalog & Builder' },
+  { id: 'categories', label: 'Categories', icon: 'FolderTree', permission: 'manage_categories', group: 'Catalog & Builder' },
+  { id: 'bespoke', label: 'Bespoke Builder', icon: 'Sparkles', permission: 'edit_products', group: 'Catalog & Builder' },
+  { id: 'designer', label: 'Storefront Designer', icon: 'Palette', permission: 'edit_storefront_appearance', group: 'Storefront & Content' },
+  { id: 'homepage', label: 'Homepage Manager', icon: 'LayoutTemplate', permission: 'edit_homepage', group: 'Storefront & Content' },
+  { id: 'reviews', label: 'Reviews', icon: 'Star', permission: 'manage_reviews', group: 'Storefront & Content' },
+  { id: 'gallery', label: 'Gallery', icon: 'Images', permission: 'edit_homepage', group: 'Storefront & Content' },
+  { id: 'delivery', label: 'Delivery & Pickup', icon: 'Truck', permission: 'manage_delivery_fees', group: 'Operations' },
+  { id: 'promotions', label: 'Promotions & Discounts', icon: 'TicketPercent', permission: 'edit_business_settings', group: 'Operations' },
+  { id: 'notifications', label: 'Notifications', icon: 'Bell', permission: 'view_dashboard', group: 'Operations' },
+  { id: 'reports', label: 'Reports & Analytics', icon: 'BarChart3', permission: 'view_reports', group: 'Insights & Team' },
+  { id: 'staff', label: 'Staff & Permissions', icon: 'ShieldCheck', permission: 'manage_staff', group: 'Insights & Team' },
+  { id: 'activity', label: 'Activity Logs', icon: 'History', permission: 'view_activity_logs', group: 'Insights & Team' },
+  { id: 'business', label: 'Business Information', icon: 'Store', permission: 'edit_business_settings', group: 'Configuration' },
+  { id: 'seo', label: 'SEO Settings', icon: 'Globe', permission: 'edit_business_settings', group: 'Configuration' },
+  { id: 'settings', label: 'General Settings', icon: 'Settings', permission: 'edit_business_settings', group: 'Configuration' },
+];

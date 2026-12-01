@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-display: "DM Serif Display", serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+
+  --color-primary: #944552;
+  --color-primary-hover: #7d3440;
+  --color-primary-container: #d97d8a;
+  --color-primary-light: #ffd9dd;
+  --color-primary-soft: #fff0ee;
+
+  --color-secondary: #79545c;
+  --color-secondary-container: #feced7;
+  --color-on-secondary-container: #7a555d;
+
+  --color-accent-gold: #D4AF37;
+  --color-accent-gold-dark: #b89222;
+  --color-tertiary-container: #cca72f;
+
+  --color-background-cream: #FDF4F5;
+  --color-background-soft: #FFF8F7;
+  --color-surface-white: #FFFFFF;
+  --color-surface-dim: #f8d1cc;
+  --color-surface-container: #ffe9e6;
+
+  --color-text-dark: #2b1613;
+  --color-text-muted: #534344;
+  --color-text-subtle: #79545c;
+
+  --color-whatsapp-green: #25D366;
+  --color-whatsapp-dark: #1EBE5D;
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--sf-font-heading, var(--font-serif-display)), "DM Serif Display", Georgia, serif;
+  }
+
+  .font-body {
+    font-family: var(--sf-font-body, var(--font-sans)), "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .soft-shadow {
+    box-shadow: 0 10px 25px -5px rgba(43, 22, 19, 0.05), 0 8px 10px -6px rgba(43, 22, 19, 0.03);
+  }
+
+  .card-shadow {
+    box-shadow: 0 15px 35px -5px rgba(148, 69, 82, 0.08), 0 5px 15px -3px rgba(43, 22, 19, 0.04);
+  }
+}
+
+.storefront-scope h1,
+.storefront-scope h2,
+.storefront-scope h3,
+.storefront-scope h4,
+.storefront-scope .sf-heading {
+  font-family: var(--sf-font-heading, "DM Serif Display"), Georgia, serif;
+  font-weight: var(--sf-heading-weight, 400);
+}
+
+.storefront-scope .sf-btn-primary {
+  background-color: var(--sf-btn-bg, #944552);
+  color: var(--sf-btn-text, #ffffff);
+  border-radius: var(--sf-btn-radius, 9999px);
+}
+
+.storefront-scope .sf-btn-primary:hover {
+  background-color: var(--sf-btn-hover, #7a2e3b);
+}
+
+.storefront-scope .sf-card {
+  background-color: var(--sf-surface, #ffffff);
+  border-radius: var(--sf-card-radius, 20px);
+  box-shadow: var(--sf-card-shadow, 0 10px 25px -5px rgba(43, 22, 19, 0.05));
+  border-color: var(--sf-border, #ffd9dd);
+}
+
+/* Custom smooth scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fdf4f5;
+}
+::-webkit-scrollbar-thumb {
+  background: #d9c1c2;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #944552;
+}
