@@ -1,30 +1,30 @@
-import React, { useMemo, useState } from 'react';
-import { StorefrontThemeProvider } from '../components/shared/StorefrontThemeProvider.jsx';
-import { AboutSection } from '../components/storefront/AboutSection.jsx';
-import { BespokeBuilder } from '../components/storefront/BespokeBuilder.jsx';
-import { CakeDetailModal } from '../components/storefront/CakeDetailModal.jsx';
-import { CakesCatalog } from '../components/storefront/CakesCatalog.jsx';
-import { CartCheckout } from '../components/storefront/CartCheckout.jsx';
-import { CustomerReviews } from '../components/storefront/CustomerReviews.jsx';
-import { FavoritesDrawer } from '../components/storefront/FavoritesDrawer.jsx';
-import { Footer } from '../components/storefront/Footer.jsx';
-import { HomepageRenderer } from '../components/storefront/HomepageRenderer.jsx';
-import { Navbar } from '../components/storefront/Navbar.jsx';
-import { NotificationToast } from '../components/storefront/NotificationToast.jsx';
-import { WhatsAppFloatingButton } from '../components/storefront/WhatsAppFloatingButton.jsx';
-import { useStore } from '../context/StoreContext.jsx';
-import { getItemPrice } from '../utils/formatters.js';
+import React, { useMemo, useState } from "react";
+import { StorefrontThemeProvider } from "../components/shared/StorefrontThemeProvider.jsx";
+import { AboutSection } from "../components/storefront/AboutSection.jsx";
+import { BespokeBuilder } from "../components/storefront/BespokeBuilder.jsx";
+import { CakeDetailModal } from "../components/storefront/CakeDetailModal.jsx";
+import { CakesCatalog } from "../components/storefront/CakesCatalog.jsx";
+import { CartCheckout } from "../components/storefront/CartCheckout.jsx";
+import { CustomerReviews } from "../components/storefront/CustomerReviews.jsx";
+import { FavoritesDrawer } from "../components/storefront/FavoritesDrawer.jsx";
+import { Footer } from "../components/storefront/Footer.jsx";
+import { HomepageRenderer } from "../components/storefront/HomepageRenderer.jsx";
+import { Navbar } from "../components/storefront/Navbar.jsx";
+import { NotificationToast } from "../components/storefront/NotificationToast.jsx";
+import { WhatsAppFloatingButton } from "../components/storefront/WhatsAppFloatingButton.jsx";
+import { useStore } from "../context/StoreContext.jsx";
+import { getItemPrice } from "../utils/formatters.js";
 
 const TAB_TO_PATH = {
-  home: '/',
-  cakes: '/cakes',
-  bespoke: '/bespoke',
-  about: '/about',
-  reviews: '/reviews',
-  cart: '/cart',
+  home: "/",
+  cakes: "/cakes",
+  bespoke: "/bespoke",
+  about: "/about",
+  reviews: "/reviews",
+  cart: "/cart",
 };
 
-export function StorefrontApp({ activeTab = 'home', navigate }) {
+export function StorefrontApp({ activeTab = "home", navigate }) {
   const {
     storeConfig,
     activeTheme,
@@ -54,11 +54,44 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
   const [favoritesOpen, setFavoritesOpen] = useState(false);
 
   const handleNavigateTab = (tabId) => {
-    navigate(TAB_TO_PATH[tabId] || '/');
+    navigate(TAB_TO_PATH[tabId] || "/");
   };
 
   const handleQuickAddCake = (cake) => {
-    const unitPrice = getItemPrice(cake, currency, storeConfig, true);
+    const activeSizes = Array.isArray(cake.sizeOptions)
+      ? cake.sizeOptions.filter(
+          (option) => option && option.enabled !== false && option.size
+        )
+      : [];
+    const firstSize = activeSizes[0] || null;
+    if (
+      Array.isArray(cake.sizeOptions) &&
+      cake.sizeOptions.length > 0 &&
+      !firstSize
+    )
+      return;
+    const unitPrice = getItemPrice(
+      firstSize || cake,
+      currency,
+      storeConfig,
+      true
+    );
+    const selectedSize = firstSize
+      ? [
+          firstSize.size,
+          firstSize.tiers
+            ? `${firstSize.tiers}${
+                /^\s*tiers?$/i.test(firstSize.tiers)
+                  ? ""
+                  : ` ${Number(firstSize.tiers) === 1 ? "tier" : "tiers"}`
+              }`
+            : "",
+          firstSize.servingSize,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+
     addToCart({
       cartId: `cake-${cake.id}-${Date.now()}`,
       item: {
@@ -66,8 +99,10 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
         image: cake.primaryImage || cake.images?.[0] || cake.image,
       },
       quantity: Math.max(1, Number(cake.minOrderQuantity || 1)),
-      selectedSize: cake.variations?.[1] || cake.variations?.[0] || cake.servingSize || '8" Standard',
-      selectedFlavor: cake.flavorNotes?.[0] || 'Madagascar Vanilla',
+      selectedSize,
+      sizeOptionId: firstSize?.id || null,
+      sizeOption: firstSize,
+      selectedFlavor: cake.flavorNotes?.[0] || "",
       unitPrice,
       currency,
     });
@@ -83,7 +118,7 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
       <Navbar
         activeTab={activeTab}
         onNavigateTab={handleNavigateTab}
-        onOpenAdmin={() => navigate('/admin')}
+        onOpenAdmin={() => navigate("/admin")}
         storeConfig={storeConfig}
         theme={activeTheme}
         cartCount={cartCount}
@@ -94,7 +129,7 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
       />
 
       <main className="flex-1">
-        {activeTab === 'home' && (
+        {activeTab === "home" && (
           <HomepageRenderer
             homepageConfig={activeHomepage}
             storeConfig={storeConfig}
@@ -113,7 +148,7 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
           />
         )}
 
-        {activeTab === 'cakes' && (
+        {activeTab === "cakes" && (
           <CakesCatalog
             cakes={products}
             categories={categories}
@@ -128,28 +163,28 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
           />
         )}
 
-        {activeTab === 'bespoke' && (
+        {activeTab === "bespoke" && (
           <BespokeBuilder
             bespokeOptions={bespokeOptions}
             currency={currency}
             storeConfig={storeConfig}
             onAddCustomToCart={(cartItem) => {
               addToCart(cartItem);
-              handleNavigateTab('cart');
+              handleNavigateTab("cart");
             }}
             onShowToast={showToast}
           />
         )}
 
-        {activeTab === 'about' && (
+        {activeTab === "about" && (
           <AboutSection
             aboutConfig={activeHomepage.about}
             storeConfig={storeConfig}
-            onOpenBespoke={() => handleNavigateTab('bespoke')}
+            onOpenBespoke={() => handleNavigateTab("bespoke")}
           />
         )}
 
-        {activeTab === 'reviews' && (
+        {activeTab === "reviews" && (
           <CustomerReviews
             testimonials={reviews}
             storeConfig={storeConfig}
@@ -158,7 +193,7 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
           />
         )}
 
-        {activeTab === 'cart' && (
+        {activeTab === "cart" && (
           <CartCheckout
             cartItems={cartItems}
             currency={currency}
@@ -167,7 +202,7 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
             onUpdateQuantity={updateCartQuantity}
             onRemoveItem={removeFromCart}
             onClearCart={clearCart}
-            onBrowseCakes={() => handleNavigateTab('cakes')}
+            onBrowseCakes={() => handleNavigateTab("cakes")}
             onShowToast={showToast}
           />
         )}
@@ -176,13 +211,16 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
       <Footer
         storeConfig={storeConfig}
         onNavigateTab={handleNavigateTab}
-        onOpenAdmin={() => navigate('/admin')}
+        onOpenAdmin={() => navigate("/admin")}
         onShowToast={showToast}
       />
 
       <WhatsAppFloatingButton storeConfig={storeConfig} />
 
-      <NotificationToast message={toastMessage} onClose={() => setToastMessage(null)} />
+      <NotificationToast
+        message={toastMessage}
+        onClose={() => setToastMessage(null)}
+      />
 
       <CakeDetailModal
         cake={selectedCakeModal}
@@ -190,7 +228,9 @@ export function StorefrontApp({ activeTab = 'home', navigate }) {
         storeConfig={storeConfig}
         onClose={() => setSelectedCakeModal(null)}
         onAddToCart={addToCart}
-        isFavorite={selectedCakeModal ? favorites.includes(selectedCakeModal.id) : false}
+        isFavorite={
+          selectedCakeModal ? favorites.includes(selectedCakeModal.id) : false
+        }
         onToggleFavorite={toggleFavorite}
       />
 

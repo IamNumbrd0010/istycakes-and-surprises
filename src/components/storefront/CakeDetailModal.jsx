@@ -1,7 +1,21 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Clock, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, X } from 'lucide-react';
-import { formatPrice, getItemPrice, getWhatsAppUrl } from '../../utils/formatters.js';
-import { SafeImage } from '../shared/SafeImage.jsx';
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  Clock,
+  Heart,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Star,
+  X,
+} from "lucide-react";
+import {
+  formatPrice,
+  getItemPrice,
+  getWhatsAppUrl,
+} from "../../utils/formatters.js";
+import { SafeImage } from "../shared/SafeImage.jsx";
 
 export function CakeDetailModal({
   cake,
@@ -14,49 +28,76 @@ export function CakeDetailModal({
 }) {
   const images = useMemo(() => {
     if (!cake) return [];
-    const list = Array.isArray(cake.images) && cake.images.length > 0 ? cake.images : [cake.primaryImage || cake.image];
+    const list =
+      Array.isArray(cake.images) && cake.images.length > 0
+        ? cake.images
+        : [cake.primaryImage || cake.image];
     return list.filter(Boolean);
   }, [cake]);
 
   const sizeOptions = useMemo(() => {
-    if (cake?.variations && cake.variations.length > 0) {
-      return cake.variations.map((label, idx) => ({
-        label,
-        multiplier: idx === 0 ? 0.85 : idx === 1 ? 1.0 : idx === 2 ? 1.4 : 1.9,
-      }));
-    }
-    return [
-      { label: '6" (Serves 8–10)', multiplier: 0.8 },
-      { label: '8" (Serves 15–20)', multiplier: 1.0 },
-      { label: '10" (Serves 25–35)', multiplier: 1.45 },
-      { label: '2-Tier Grand (Serves 40+)', multiplier: 2.1 },
-    ];
+    if (!Array.isArray(cake?.sizeOptions)) return [];
+    return cake.sizeOptions.filter(
+      (option) => option && option.enabled !== false && option.size
+    );
   }, [cake]);
 
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [selectedSize, setSelectedSize] = useState('');
-  const [selectedFlavor, setSelectedFlavor] = useState('');
-  const [customMessage, setCustomMessage] = useState('');
+  const [selectedSizeId, setSelectedSizeId] = useState("");
+  const [selectedFlavor, setSelectedFlavor] = useState("");
+  const [customMessage, setCustomMessage] = useState("");
   const [hasAcrylicTopper, setHasAcrylicTopper] = useState(false);
 
   useEffect(() => {
     if (!cake) return;
     setActiveImgIdx(0);
     setQuantity(Math.max(1, Number(cake.minOrderQuantity || 1)));
-    setSelectedSize(sizeOptions[1]?.label || sizeOptions[0]?.label || 'Standard');
-    setSelectedFlavor(cake.flavorNotes?.[0] || 'Madagascar Vanilla');
-    setCustomMessage('');
+    setSelectedSizeId(sizeOptions[0]?.id || "");
+    setSelectedFlavor(cake.flavorNotes?.[0] || "Madagascar Vanilla");
+    setCustomMessage("");
     setHasAcrylicTopper(false);
   }, [cake, sizeOptions]);
 
   if (!cake) return null;
 
   const basePrice = getItemPrice(cake, currency, storeConfig, true);
-  const activeSizeObj = sizeOptions.find((s) => s.label === selectedSize) || sizeOptions[0];
-  const sizeMultiplier = activeSizeObj?.multiplier || 1.0;
-  const topperPrice = hasAcrylicTopper ? (currency === 'NGN' ? 4500 : currency === 'GBP' ? 4.5 : 6) : 0;
-  const unitPrice = Math.round((basePrice * sizeMultiplier + topperPrice) * 100) / 100;
+  const hasConfiguredSizeOptions =
+    Array.isArray(cake.sizeOptions) && cake.sizeOptions.length > 0;
+  const hasNoAvailableSizes =
+    hasConfiguredSizeOptions && sizeOptions.length === 0;
+  const activeSizeObj =
+    sizeOptions.find((option) => option.id === selectedSizeId) ||
+    sizeOptions[0] ||
+    null;
+  const selectedSize = activeSizeObj
+    ? [
+        activeSizeObj.size,
+        activeSizeObj.tiers
+          ? `${activeSizeObj.tiers}${
+              /^\s*tiers?$/i.test(activeSizeObj.tiers)
+                ? ""
+                : ` ${Number(activeSizeObj.tiers) === 1 ? "tier" : "tiers"}`
+            }`
+          : "",
+        activeSizeObj.servingSize,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  const selectedPrice = activeSizeObj
+    ? getItemPrice(activeSizeObj, currency, storeConfig, true)
+    : hasConfiguredSizeOptions
+    ? 0
+    : basePrice;
+  const topperPrice = hasAcrylicTopper
+    ? currency === "NGN"
+      ? 4500
+      : currency === "GBP"
+      ? 4.5
+      : 6
+    : 0;
+  const unitPrice = Math.round((selectedPrice + topperPrice) * 100) / 100;
   const totalPrice = unitPrice * quantity;
   const minQty = Math.max(1, Number(cake.minOrderQuantity || 1));
 
@@ -70,9 +111,13 @@ export function CakeDetailModal({
       },
       quantity,
       selectedSize,
+      sizeOptionId: activeSizeObj?.id || null,
+      sizeOption: activeSizeObj || null,
       selectedFlavor,
       customMessage: customMessage.trim() || undefined,
-      customDetails: hasAcrylicTopper ? { addOns: ['Gold Mirror Acrylic Cake Topper'] } : undefined,
+      customDetails: hasAcrylicTopper
+        ? { addOns: ["Gold Mirror Acrylic Cake Topper"] }
+        : undefined,
       unitPrice,
       currency,
     });
@@ -80,10 +125,18 @@ export function CakeDetailModal({
   };
 
   const handleWhatsAppInquiry = () => {
-    const msg = `Hello ${storeConfig?.storeName || 'IstyCakes'}! I'm interested in ordering "${cake.name}" (${selectedSize}, ${selectedFlavor}).${
-      customMessage ? ` Custom message: "${customMessage}".` : ''
+    const msg = `Hello ${
+      storeConfig?.storeName || "IstyCakes"
+    }! I'm interested in ordering "${cake.name}" (${
+      selectedSize || "standard product"
+    }${selectedFlavor ? `, ${selectedFlavor}` : ""}).${
+      customMessage ? ` Custom message: "${customMessage}".` : ""
     } Can you confirm availability?`;
-    window.open(getWhatsAppUrl(msg, storeConfig?.whatsappNumber), '_blank', 'noopener,noreferrer');
+    window.open(
+      getWhatsAppUrl(msg, storeConfig?.whatsappNumber),
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
@@ -93,8 +146,7 @@ export function CakeDetailModal({
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 shadow text-[#79545c] hover:text-[#944552] flex items-center justify-center cursor-pointer"
-          aria-label="Close modal"
-        >
+          aria-label="Close modal">
           <X className="w-5 h-5" />
         </button>
 
@@ -111,14 +163,19 @@ export function CakeDetailModal({
           <button
             type="button"
             onClick={() => onToggleFavorite(cake.id)}
-            className="absolute top-4 left-4 z-10 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-[#944552] cursor-pointer"
-          >
-            <Heart className={`w-5 h-5 ${isFavorite ? 'fill-[#944552]' : ''}`} />
+            className="absolute top-4 left-4 z-10 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-[#944552] cursor-pointer">
+            <Heart
+              className={`w-5 h-5 ${isFavorite ? "fill-[#944552]" : ""}`}
+            />
           </button>
 
           <div className="absolute bottom-4 left-6 right-6 text-white">
             <div className="flex items-center gap-2 text-xs opacity-90">
-              {cake.badge && <span className="font-bold uppercase tracking-wider">{cake.badge}</span>}
+              {cake.badge && (
+                <span className="font-bold uppercase tracking-wider">
+                  {cake.badge}
+                </span>
+              )}
               {cake.preparationTime && (
                 <>
                   <span>·</span>
@@ -131,12 +188,15 @@ export function CakeDetailModal({
                 <>
                   <span>·</span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Star className="w-3.5 h-3.5 fill-[#D4AF37] text-[#D4AF37]" /> {Number(cake.rating).toFixed(1)}
+                    <Star className="w-3.5 h-3.5 fill-[#D4AF37] text-[#D4AF37]" />{" "}
+                    {Number(cake.rating).toFixed(1)}
                   </span>
                 </>
               )}
             </div>
-            <h2 className="sf-heading text-2xl sm:text-3xl mt-1">{cake.name}</h2>
+            <h2 className="sf-heading text-2xl sm:text-3xl mt-1">
+              {cake.name}
+            </h2>
           </div>
         </div>
 
@@ -149,10 +209,15 @@ export function CakeDetailModal({
                 key={idx}
                 onClick={() => setActiveImgIdx(idx)}
                 className={`w-16 h-12 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${
-                  activeImgIdx === idx ? 'border-[#944552]' : 'border-transparent opacity-70 hover:opacity-100'
-                }`}
-              >
-                <SafeImage src={imgUrl} alt={`${cake.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                  activeImgIdx === idx
+                    ? "border-[#944552]"
+                    : "border-transparent opacity-70 hover:opacity-100"
+                }`}>
+                <SafeImage
+                  src={imgUrl}
+                  alt={`${cake.name} ${idx + 1}`}
+                  className="w-full h-full object-cover"
+                />
               </button>
             ))}
           </div>
@@ -164,35 +229,69 @@ export function CakeDetailModal({
             {cake.fullDescription || cake.shortDescription || cake.description}
           </p>
 
-          {/* Size Options */}
-          <div className="space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#534344]">
-              Select Cake Size &amp; Servings
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {sizeOptions.map((sz) => {
-                const isSelected = selectedSize === sz.label;
-                const adjusted = Math.round(basePrice * sz.multiplier * 100) / 100;
-                return (
-                  <button
-                    type="button"
-                    key={sz.label}
-                    onClick={() => setSelectedSize(sz.label)}
-                    className={`p-2.5 rounded-xl border text-center text-xs transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-[#944552] bg-[#fdf2f4] text-[#944552] font-bold ring-1 ring-[#944552]'
-                        : 'border-[#ffd9dd] bg-white text-[#534344] hover:bg-[#fffbfb]'
-                    }`}
-                  >
-                    <span className="block truncate">{sz.label}</span>
-                    <span className="block text-[11px] font-bold text-[#944552] mt-1 tabular-nums">
-                      {formatPrice(adjusted, currency, storeConfig)}
-                    </span>
-                  </button>
-                );
-              })}
+          {/* Configured Size Options. No sizes are invented when none exist. */}
+          {sizeOptions.length > 0 ? (
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#534344]">
+                Select Cake Size &amp; Tiers
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {sizeOptions.map((option) => {
+                  const isSelected = selectedSizeId === option.id;
+                  const optionPrice = getItemPrice(
+                    option,
+                    currency,
+                    storeConfig,
+                    true
+                  );
+                  const optionLabel = [
+                    option.size,
+                    option.tiers
+                      ? `${option.tiers}${
+                          /^\s*tiers?$/i.test(option.tiers)
+                            ? ""
+                            : ` ${
+                                Number(option.tiers) === 1 ? "tier" : "tiers"
+                              }`
+                        }`
+                      : "",
+                    option.servingSize,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ");
+                  return (
+                    <button
+                      type="button"
+                      key={option.id}
+                      onClick={() => setSelectedSizeId(option.id)}
+                      className={`p-3 rounded-xl border text-left text-xs transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-[#944552] bg-[#fdf2f4] text-[#944552] font-bold ring-1 ring-[#944552]"
+                          : "border-[#ffd9dd] bg-white text-[#534344] hover:bg-[#fffbfb]"
+                      }`}>
+                      <span className="block">{optionLabel}</span>
+                      <span className="block text-sm font-bold text-[#944552] mt-1 tabular-nums">
+                        {formatPrice(optionPrice, currency, storeConfig)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : hasNoAvailableSizes ? (
+            <div className="rounded-xl bg-[#fff8f7] border border-[#ffd9dd] px-4 py-3 text-xs text-[#79545c]">
+              All size options are currently unavailable. Please contact us to
+              enquire.
+            </div>
+          ) : (
+            <div className="rounded-xl bg-[#fff8f7] border border-[#ffd9dd] px-4 py-3 text-xs text-[#79545c]">
+              This product is sold at its listed price. No size selection is
+              required.
+              <span className="block font-bold text-[#944552] mt-1">
+                {formatPrice(basePrice, currency, storeConfig)}
+              </span>
+            </div>
+          )}
 
           {/* Flavor Options */}
           {cake.flavorNotes && cake.flavorNotes.length > 0 && (
@@ -208,10 +307,9 @@ export function CakeDetailModal({
                     onClick={() => setSelectedFlavor(flavor)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       selectedFlavor === flavor
-                        ? 'bg-[#944552] text-white border-[#944552]'
-                        : 'bg-white text-[#534344] border-[#ffd9dd] hover:border-[#944552]'
-                    }`}
-                  >
+                        ? "bg-[#944552] text-white border-[#944552]"
+                        : "bg-white text-[#534344] border-[#ffd9dd] hover:border-[#944552]"
+                    }`}>
                     {flavor}
                   </button>
                 ))}
@@ -237,45 +335,58 @@ export function CakeDetailModal({
           <div
             onClick={() => setHasAcrylicTopper(!hasAcrylicTopper)}
             className={`p-3.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-              hasAcrylicTopper ? 'bg-[#fdf2f4] border-[#944552] ring-1 ring-[#944552]' : 'bg-white border-[#ffd9dd]'
-            }`}
-          >
+              hasAcrylicTopper
+                ? "bg-[#fdf2f4] border-[#944552] ring-1 ring-[#944552]"
+                : "bg-white border-[#ffd9dd]"
+            }`}>
             <div className="flex items-center gap-2.5">
               <div
                 className={`w-4 h-4 rounded border flex items-center justify-center ${
-                  hasAcrylicTopper ? 'bg-[#944552] border-[#944552]' : 'border-gray-300'
-                }`}
-              >
+                  hasAcrylicTopper
+                    ? "bg-[#944552] border-[#944552]"
+                    : "border-gray-300"
+                }`}>
                 {hasAcrylicTopper && <Check className="w-3 h-3 text-white" />}
               </div>
               <div>
-                <span className="font-bold text-xs text-[#2b1613]">Add Gold Mirror Acrylic Cake Topper</span>
-                <p className="text-[10px] text-[#79545c]">"Happy Birthday", "Bride to Be", or Custom Name</p>
+                <span className="font-bold text-xs text-[#2b1613]">
+                  Add Gold Mirror Acrylic Cake Topper
+                </span>
+                <p className="text-[10px] text-[#79545c]">
+                  "Happy Birthday", "Bride to Be", or Custom Name
+                </p>
               </div>
             </div>
             <span className="text-xs font-bold text-[#944552] tabular-nums">
-              +{formatPrice(currency === 'NGN' ? 4500 : currency === 'GBP' ? 4.5 : 6, currency, storeConfig)}
+              +
+              {formatPrice(
+                currency === "NGN" ? 4500 : currency === "GBP" ? 4.5 : 6,
+                currency,
+                storeConfig
+              )}
             </span>
           </div>
 
           {/* Quantity & Actions */}
           <div className="pt-4 border-t border-[#ffd9dd] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-[#534344]">Quantity:</span>
+              <span className="text-xs font-bold text-[#534344]">
+                Quantity:
+              </span>
               <div className="flex items-center gap-2 bg-[#fdf2f4] rounded-full p-1 border border-[#ffd9dd]">
                 <button
                   type="button"
                   onClick={() => setQuantity(Math.max(minQty, quantity - 1))}
-                  className="w-7 h-7 rounded-full bg-white text-[#944552] flex items-center justify-center hover:bg-[#ffd9dd] cursor-pointer"
-                >
+                  className="w-7 h-7 rounded-full bg-white text-[#944552] flex items-center justify-center hover:bg-[#ffd9dd] cursor-pointer">
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-xs font-bold px-2 text-[#2b1613] tabular-nums">{quantity}</span>
+                <span className="text-xs font-bold px-2 text-[#2b1613] tabular-nums">
+                  {quantity}
+                </span>
                 <button
                   type="button"
                   onClick={() => setQuantity(quantity + 1)}
-                  className="w-7 h-7 rounded-full bg-white text-[#944552] flex items-center justify-center hover:bg-[#ffd9dd] cursor-pointer"
-                >
+                  className="w-7 h-7 rounded-full bg-white text-[#944552] flex items-center justify-center hover:bg-[#ffd9dd] cursor-pointer">
                   <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -285,21 +396,27 @@ export function CakeDetailModal({
               <button
                 type="button"
                 onClick={handleWhatsAppInquiry}
-                className="px-4 py-3 rounded-full border border-[#ffd9dd] text-[#944552] text-xs font-bold hover:bg-[#fdf2f4] inline-flex items-center gap-1.5 cursor-pointer"
-              >
+                className="px-4 py-3 rounded-full border border-[#ffd9dd] text-[#944552] text-xs font-bold hover:bg-[#fdf2f4] inline-flex items-center gap-1.5 cursor-pointer">
                 <MessageCircle className="w-4 h-4" />
                 <span>Ask on WhatsApp</span>
               </button>
 
               <button
                 type="button"
-                disabled={cake.isSoldOut}
+                disabled={cake.isSoldOut || hasNoAvailableSizes}
                 onClick={handleAdd}
-                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 sf-btn-primary font-bold text-xs sm:text-sm px-6 py-3.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
-              >
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 sf-btn-primary font-bold text-xs sm:text-sm px-6 py-3.5 shadow-md transition-all cursor-pointer disabled:opacity-50">
                 <ShoppingBag className="w-4 h-4" />
                 <span className="tabular-nums">
-                  {cake.isSoldOut ? 'Sold Out' : `Add to Selection (${formatPrice(totalPrice, currency, storeConfig)})`}
+                  {cake.isSoldOut
+                    ? "Sold Out"
+                    : hasNoAvailableSizes
+                    ? "Currently Unavailable"
+                    : `Add to Selection (${formatPrice(
+                        totalPrice,
+                        currency,
+                        storeConfig
+                      )})`}
                 </span>
               </button>
             </div>
